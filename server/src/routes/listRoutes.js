@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -6,7 +7,11 @@ import {
   deleteList
 } from "../controllers/listController.js";
 
+import protect from "../middleware/authMiddleware.js";
+
 const router = express.Router();
+
+router.use(protect);
 
 router.post("/", createList);
 router.put("/:id", updateList);

@@ -74,6 +74,40 @@ function BoardPage() {
       lists: [...prev.lists, response.data.data]
     }));
   };
+  
+  // Update an existing list
+const handleUpdateList = async (listId, title) => {
+  await api.put(`/lists/${listId}`, { title });
+
+  setBoard((prev) => ({
+    ...prev,
+    lists: prev.lists.map((list) =>
+      list._id === listId
+        ? { ...list, title }
+        : list
+    )
+  }));
+};
+
+  // Delete an existing list
+  const handleDeleteList = async (listId) => {
+    try {
+      await api.delete(`/lists/${listId}`);
+
+      setBoard((prev) => ({
+        ...prev,
+        lists: prev.lists.filter(
+          (list) => list._id !== listId
+        )
+      }));
+    } catch (err) {
+      console.error("List deletion failed:", err);
+      alert(
+        err.response?.data?.message ||
+        "Could not delete the list. Please try again."
+      );
+    }
+  };
 
   // Create a new card
   const handleAddCard = async (listId, title) => {
@@ -310,6 +344,8 @@ function BoardPage() {
                 onAddCard={handleAddCard}
                 onUpdateCard={handleUpdateCard}
                 onDeleteCard={handleDeleteCard}
+                onDeleteList={handleDeleteList}
+                onUpdateList={handleUpdateList}
               />
             ))}
 

@@ -2,6 +2,20 @@
 import mongoose from "mongoose";
 import Card from "../models/Card.js";
 import List from "../models/List.js";
+import Board from "../models/Board.js";
+
+const findOwnedList = async (listId, userId) => {
+  const list = await List.findById(listId);
+
+  if (!list) return null;
+
+  const board = await Board.findOne({
+    _id: list.board,
+    user: userId,
+  });
+
+  return board ? list : null;
+};
 
 // CREATE CARD
 export const createCard = async (req, res) => {
@@ -21,7 +35,7 @@ export const createCard = async (req, res) => {
       });
     }
 
-    const listExists = await List.findById(list);
+    const listExists = await findOwnedList(list, req.user._id);
 
     if (!listExists) {
       return res.status(404).json({
@@ -69,6 +83,7 @@ export const createCard = async (req, res) => {
 
 
 // UPDATE CARD
+
 export const updateCard = async (req, res) => {
   try {
     const {
@@ -81,6 +96,18 @@ export const updateCard = async (req, res) => {
     const card = await Card.findById(req.params.id);
 
     if (!card) {
+      return res.status(404).json({
+        success: false,
+        message: "Card not found"
+      });
+    }
+
+    const ownedList = await findOwnedList(
+      card.list,
+      req.user._id
+    );
+
+    if (!ownedList) {
       return res.status(404).json({
         success: false,
         message: "Card not found"
@@ -119,7 +146,10 @@ export const updateCard = async (req, res) => {
     });
 
   } catch (error) {
-    if (error.name === "CastError" || error.name === "ValidationError") {
+    if (
+      error.name === "CastError" ||
+      error.name === "ValidationError"
+    ) {
       return res.status(400).json({
         success: false,
         message: error.message
@@ -135,9 +165,10 @@ export const updateCard = async (req, res) => {
 
 
 // DELETE CARD
+
 export const deleteCard = async (req, res) => {
   try {
-    const card = await Card.findByIdAndDelete(req.params.id);
+    const card = await Card.findById(req.params.id);
 
     if (!card) {
       return res.status(404).json({
@@ -145,6 +176,20 @@ export const deleteCard = async (req, res) => {
         message: "Card not found"
       });
     }
+
+    const ownedList = await findOwnedList(
+      card.list,
+      req.user._id
+    );
+
+    if (!ownedList) {
+      return res.status(404).json({
+        success: false,
+        message: "Card not found"
+      });
+    }
+
+    await card.deleteOne();
 
     res.status(200).json({
       success: true,
@@ -202,6 +247,22 @@ export const moveCard = async (req, res) => {
 
       const targetList = await List.findById(targetListId)
         .session(session);
+      
+const sourceBoard = await Board.findOne({
+  _id: sourceList?.board,
+  user: req.user._id
+}).session(session);
+
+const targetBoard = await Board.findOne({
+  _id: targetList?.board,
+  user: req.user._id
+}).session(session);
+
+if (!sourceBoard || !targetBoard) {
+  const error = new Error("List not found");
+  error.statusCode = 404;
+  throw error;
+}
 
       if (!targetList) {
         const error = new Error("Target list not found");

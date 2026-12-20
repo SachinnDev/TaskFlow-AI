@@ -17,7 +17,8 @@ export const createBoard = async (req, res) => {
 
     const board = await Board.create({
       title: title.trim(),
-      description
+      description ,
+       user: req.user._id,
     });
 
     // Create default lists for the new board
@@ -57,29 +58,32 @@ export const createBoard = async (req, res) => {
 // GET ALL BOARDS
 export const getBoards = async (req, res) => {
   try {
-    const boards = await Board.find().sort({
-      createdAt: -1
+    const boards = await Board.find({
+      user: req.user._id,
+    }).sort({
+      createdAt: -1,
     });
 
     res.status(200).json({
       success: true,
       count: boards.length,
-      data: boards
+      data: boards,
     });
 
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: error.message,
     });
   }
 };
-
-
 // GET SINGLE BOARD
 export const getBoardById = async (req, res) => {
   try {
-    const board = await Board.findById(req.params.id);
+    const board = await Board.findOne({
+  _id: req.params.id,
+  user: req.user._id,
+});
 
     if (!board) {
       return res.status(404).json({
@@ -134,7 +138,10 @@ export const updateBoard = async (req, res) => {
   try {
     const { title, description } = req.body;
 
-    const board = await Board.findById(req.params.id);
+    const board = await Board.findOne({
+  _id: req.params.id,
+  user: req.user._id,
+});
 
     if (!board) {
       return res.status(404).json({
@@ -185,7 +192,10 @@ export const updateBoard = async (req, res) => {
 // DELETE BOARD
 export const deleteBoard = async (req, res) => {
   try {
-    const board = await Board.findById(req.params.id);
+    const board = await Board.findOne({
+  _id: req.params.id,
+  user: req.user._id,
+});
 
     if (!board) {
       return res.status(404).json({

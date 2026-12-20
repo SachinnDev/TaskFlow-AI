@@ -9,7 +9,10 @@ export const getBoardSummary = async (req, res) => {
     const { boardId } = req.params;
 
     // 1. Find the board
-    const board = await Board.findById(boardId);
+    const board = await Board.findOne({
+  _id: boardId,
+  user: req.user._id,
+});
 
     if (!board) {
       return res.status(404).json({

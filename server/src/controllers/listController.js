@@ -15,7 +15,10 @@ export const createList = async (req, res) => {
       });
     }
 
-    const boardExists = await Board.findById(board);
+    const boardExists = await Board.findOne({
+      _id: board,
+      user: req.user._id
+    });
 
     if (!boardExists) {
       return res.status(404).json({
@@ -44,10 +47,13 @@ export const createList = async (req, res) => {
     });
 
   } catch (error) {
-    if (error.name === "CastError") {
+    if (
+      error.name === "CastError" ||
+      error.name === "ValidationError"
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Invalid board ID"
+        message: error.message
       });
     }
 
@@ -71,14 +77,7 @@ export const updateList = async (req, res) => {
       });
     }
 
-    const list = await List.findByIdAndUpdate(
-      req.params.id,
-      { title: title.trim() },
-      {
-        new: true,
-        runValidators: true
-      }
-    );
+    const list = await List.findById(req.params.id);
 
     if (!list) {
       return res.status(404).json({
@@ -87,6 +86,21 @@ export const updateList = async (req, res) => {
       });
     }
 
+    const boardExists = await Board.findOne({
+      _id: list.board,
+      user: req.user._id
+    });
+
+    if (!boardExists) {
+      return res.status(404).json({
+        success: false,
+        message: "List not found"
+      });
+    }
+
+    list.title = title.trim();
+    await list.save();
+
     res.status(200).json({
       success: true,
       message: "List updated successfully",
@@ -94,10 +108,13 @@ export const updateList = async (req, res) => {
     });
 
   } catch (error) {
-    if (error.name === "CastError") {
+    if (
+      error.name === "CastError" ||
+      error.name === "ValidationError"
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Invalid list ID"
+        message: error.message
       });
     }
 
@@ -121,12 +138,22 @@ export const deleteList = async (req, res) => {
       });
     }
 
-    // Delete all cards belonging to this list
+    const boardExists = await Board.findOne({
+      _id: list.board,
+      user: req.user._id
+    });
+
+    if (!boardExists) {
+      return res.status(404).json({
+        success: false,
+        message: "List not found"
+      });
+    }
+
     await Card.deleteMany({
       list: list._id
     });
 
-    // Delete list
     await list.deleteOne();
 
     res.status(200).json({

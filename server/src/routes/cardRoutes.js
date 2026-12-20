@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -7,13 +8,15 @@ import {
   moveCard
 } from "../controllers/cardController.js";
 
+import protect from "../middleware/authMiddleware.js";
+
 const router = express.Router();
+
+router.use(protect);
 
 router.post("/", createCard);
 router.put("/:id", updateCard);
 router.delete("/:id", deleteCard);
-
-// Move card between lists or reorder within a list
 router.patch("/:id/move", moveCard);
 
 export default router;

@@ -7,6 +7,9 @@ import boardRoutes from "./routes/boardRoutes.js";
 import listRoutes from "./routes/listRoutes.js";
 import cardRoutes from "./routes/cardRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import notFound from "./middleware/notFound.js";
+import errorHandler from "./middleware/errorHandler.js";
 const app = express();
 
 // Middlewares
@@ -33,8 +36,14 @@ app.get("/api/health", (req, res) => {
   });
 });
 // Board routes
+app.use("/api/auth", authRoutes);
 app.use("/api/boards", boardRoutes);
 app.use("/api/lists", listRoutes);
 app.use("/api/cards", cardRoutes);
 app.use("/api/ai", aiRoutes);
+
+// Error handling middleware
+app.use(notFound);
+app.use(errorHandler);
+
 export default app;

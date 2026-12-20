@@ -7,8 +7,12 @@ import {
   updateBoard,
   deleteBoard
 } from "../controllers/boardController.js";
+import protect from "../middleware/authMiddleware.js";
 
 const router = express.Router();
+
+// Protect all board routes
+router.use(protect);
 
 // Create board
 router.post("/", createBoard);
@@ -24,5 +28,7 @@ router.put("/:id", updateBoard);
 
 // Delete board
 router.delete("/:id", deleteBoard);
+
+
 
 export default router;

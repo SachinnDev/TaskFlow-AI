@@ -1,20 +1,24 @@
 # TaskFlow AI – AI-Powered Project Management Tool
 
-TaskFlow AI is a full-stack project management application inspired by Trello. It helps users organize projects, manage tasks through customizable boards, and gain insights using AI-powered summaries.
+TaskFlow AI is a full-stack project management application inspired by Trello. It allows users to organize projects, manage tasks through customizable boards, and gain actionable insights using AI-powered board summaries.
 
 ## Features
 
-- **Board Management:** Create, edit, and organize project boards.
-- **List Management:** Create and manage task lists within boards.
-- **Task Management:** Add, edit, and delete tasks with descriptions, priorities, and due dates.
+- **User Authentication:** Secure signup and login using JWT and password hashing with bcrypt.
+- **Board Management:** Create, edit, view, and delete project boards.
+- **List Management:** Create, rename, and delete lists within boards.
+- **Task Management:** Create, edit, and delete tasks with descriptions, priorities, and due dates.
 - **Drag and Drop:** Move tasks between lists using an interactive drag-and-drop interface.
 - **Data Persistence:** Store boards, lists, and tasks in MongoDB.
-- **AI Board Summary:** Generate project insights, identify priorities, highlight potential bottlenecks, and receive actionable recommendations using Google Gemini.
+- **User Authorization:** Users can access and manage only their own boards and associated tasks.
+- **AI Board Summary:** Generate project insights, analyze priorities, identify potential bottlenecks, and receive actionable recommendations using Google Gemini.
+- **AI Retry Handling:** Automatically retry temporary Gemini API failures.
 - **Responsive UI:** Clean interface designed for desktop and mobile screens.
 
 ## Tech Stack
 
 ### Frontend
+
 - React.js
 - Vite
 - Tailwind CSS
@@ -25,13 +29,17 @@ TaskFlow AI is a full-stack project management application inspired by Trello. I
 - Lucide React
 
 ### Backend
+
 - Node.js
 - Express.js
 - MongoDB
 - Mongoose
+- JWT (JSON Web Tokens)
+- bcryptjs
 - REST APIs
 
 ### AI Integration
+
 - Google Gemini API
 - `@google/genai`
 
@@ -47,6 +55,7 @@ TaskFlow-AI/
 │       │   ├── cards/
 │       │   ├── layout/
 │       │   └── lists/
+│       ├── context/
 │       ├── pages/
 │       └── services/
 │
@@ -74,7 +83,7 @@ TaskFlow-AI/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/TaskFlow-AI.git
+git clone https://github.com/SachinnDev/TaskFlow-AI.git
 
 cd TaskFlow-AI
 ```
@@ -93,6 +102,7 @@ PORT=5000
 MONGO_URI=your_mongodb_connection_string
 CLIENT_URL=http://localhost:5173
 GEMINI_API_KEY=your_gemini_api_key
+JWT_SECRET=your_long_random_secret
 ```
 
 Start the backend:
@@ -130,38 +140,47 @@ http://localhost:5173
 
 ## API Endpoints
 
+All board, list, card, and AI endpoints require JWT authentication.
+
+### Authentication
+
+| Method | Endpoint           | Description           |
+| ------ | ------------------ | --------------------- |
+| POST   | `/api/auth/signup` | Register a new user   |
+| POST   | `/api/auth/login`  | Login and receive JWT |
+
 ### Boards
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/boards` | Get all boards |
-| GET | `/api/boards/:id` | Get board details |
-| POST | `/api/boards` | Create a board |
-| PUT | `/api/boards/:id` | Update a board |
-| DELETE | `/api/boards/:id` | Delete a board |
+| Method | Endpoint          | Description       |
+| ------ | ----------------- | ----------------- |
+| GET    | `/api/boards`     | Get user's boards |
+| GET    | `/api/boards/:id` | Get board details |
+| POST   | `/api/boards`     | Create a board    |
+| PUT    | `/api/boards/:id` | Update a board    |
+| DELETE | `/api/boards/:id` | Delete a board    |
 
 ### Lists
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/lists` | Create a list |
-| PUT | `/api/lists/:id` | Update a list |
+| Method | Endpoint         | Description   |
+| ------ | ---------------- | ------------- |
+| POST   | `/api/lists`     | Create a list |
+| PUT    | `/api/lists/:id` | Update a list |
 | DELETE | `/api/lists/:id` | Delete a list |
 
 ### Cards
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/cards` | Create a card |
-| PUT | `/api/cards/:id` | Update a card |
-| DELETE | `/api/cards/:id` | Delete a card |
-| PATCH | `/api/cards/:id/move` | Move a card between lists |
+| Method | Endpoint              | Description               |
+| ------ | --------------------- | ------------------------- |
+| POST   | `/api/cards`          | Create a card             |
+| PUT    | `/api/cards/:id`      | Update a card             |
+| DELETE | `/api/cards/:id`      | Delete a card             |
+| PATCH  | `/api/cards/:id/move` | Move a card between lists |
 
 ### AI
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/ai/boards/:boardId/summary` | Generate an AI board summary |
+| Method | Endpoint                          | Description                  |
+| ------ | --------------------------------- | ---------------------------- |
+| POST   | `/api/ai/boards/:boardId/summary` | Generate an AI board summary |
 
 ## AI Board Summary
 
@@ -169,35 +188,29 @@ TaskFlow AI integrates Google's Gemini API to analyze project board data.
 
 The AI feature provides:
 
-- Overall project overview
+- Overall project progress overview
 - Task analysis
 - Priority insights
 - Potential bottlenecks
-- Actionable recommendations
+- Three actionable recommendations
 
-The backend fetches the latest board, list, and card data from MongoDB before sending the information to Gemini.
+The backend fetches board data from MongoDB and sends it to Gemini for analysis. A retry mechanism handles temporary API availability issues.
 
-## Environment Variables
+## Security
 
-Never commit your `.env` files or expose API keys publicly.
+- Passwords are hashed using bcryptjs.
+- JWT tokens are used for authentication.
+- Protected API routes verify user identity.
+- Board ownership is checked before allowing access or modifications.
+- Environment variables are excluded from version control.
 
-Make sure `.gitignore` excludes:
-
-```text
-node_modules/
-.env
-.env.*
-!.env.example
-dist/
-```
+Never commit `.env` files or expose API keys publicly.
 
 ## Future Improvements
 
-- User authentication and authorization
-- Team collaboration
-- Real-time task updates
-- Task filtering and search
-- Advanced AI-powered project insights
+- Team collaboration with owner/member/viewer roles
+- Task filtering, search, and advanced sorting
+- Advanced AI-powered project analytics
 
 ## Author
 
