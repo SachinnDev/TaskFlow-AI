@@ -2,6 +2,8 @@
 
 TaskFlow AI is a full-stack project management application inspired by Trello. It allows users to organize projects, manage tasks through customizable boards, and gain actionable insights using AI-powered board summaries.
 
+Live Link: https://taskflow-ai-kappa-two.vercel.app/
+
 ## Features
 
 - **User Authentication:** Secure signup and login using JWT and password hashing with bcrypt.
